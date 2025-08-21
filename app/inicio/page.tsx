@@ -98,6 +98,7 @@ export default function InicioPage() {
     },
   ]
 
+  // Auto-scroll effects
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length)
@@ -111,6 +112,13 @@ export default function InicioPage() {
     }, 4000)
     return () => clearInterval(timer)
   }, [testimonials.length])
+  
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentBrand((prev) => (prev + 1) % brands.length)
+    }, 5000) // Change brand slide every 5 seconds
+    return () => clearInterval(timer)
+  }, [brands.length])
 
   const whatsappUrl = `https://wa.me/+593963410409?text=Cotización%20Llantas%20Loja`
 
@@ -297,42 +305,34 @@ export default function InicioPage() {
           </div>
         </section>
 
-        {/* Marcas Populares */}
-        <section className="py-20 bg-muted">
+        {/* Marcas Populares - Auto-scrolling Carousel */}
+        <section className="py-20 bg-muted overflow-hidden">
           <div className="container mx-auto px-4">
             <h2 className="font-serif font-bold text-3xl md:text-4xl text-center mb-16">Marcas Populares</h2>
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-              {brands.map((brand, index) => (
-                <Card key={index} className="fade-in hover-zoom cursor-pointer border-2 border-foreground">
-                  <CardContent className="p-6 text-center">
-                    <div className="mb-4">
-                      <img
-                        src={brand.image || "/placeholder.svg"}
-                        alt={brand.name}
-                        className="w-20 h-20 mx-auto object-contain"
-                      />
-                    </div>
-                    <h3 className="font-serif font-bold text-xl mb-2">{brand.name}</h3>
-                    <p className="text-muted-foreground">{brand.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <div className="md:hidden relative mb-12">
-              <div className="overflow-hidden">
-                <div
-                  className="flex transition-transform duration-500 ease-in-out"
-                  style={{ transform: `translateX(-${currentBrand * 100}%)` }}
-                >
-                  {brands.map((brand, index) => (
-                    <div key={index} className="w-full flex-shrink-0 px-4">
-                      <Card className="fade-in hover-zoom cursor-pointer border-2 border-foreground">
-                        <CardContent className="p-6 text-center">
-                          <div className="mb-4">
+            
+            {/* Desktop Auto-scrolling Carousel */}
+            <div className="hidden md:block relative h-[400px] mb-12">
+              <div className="absolute left-0 top-0 right-0 bottom-0 flex items-center">
+                <div className="relative w-full h-full">
+                  {[...brands, ...brands].map((brand, index) => (
+                    <div 
+                      key={index} 
+                      className="absolute w-1/4 px-4 transition-all duration-1000 ease-in-out"
+                      style={{
+                        left: `${(index * 25) - (currentBrand * 25)}%`,
+                        transform: `scale(${index % brands.length === currentBrand % brands.length ? '1.05' : '0.9'})`,
+                        zIndex: index % brands.length === currentBrand % brands.length ? 10 : 1,
+                        opacity: index % brands.length === currentBrand % brands.length ? 1 : 0.7,
+                        transition: 'all 0.5s ease-in-out',
+                      }}
+                    >
+                      <Card className="h-[350px] flex flex-col cursor-pointer border-2 border-foreground hover:shadow-xl transition-all duration-300">
+                        <CardContent className="flex-1 flex flex-col p-6 text-center">
+                          <div className="flex-1 flex items-center justify-center mb-4">
                             <img
                               src={brand.image || "/placeholder.svg"}
                               alt={brand.name}
-                              className="w-20 h-20 mx-auto object-contain"
+                              className="w-full h-40 object-contain"
                             />
                           </div>
                           <h3 className="font-serif font-bold text-xl mb-2">{brand.name}</h3>
@@ -343,31 +343,80 @@ export default function InicioPage() {
                   ))}
                 </div>
               </div>
+              
+              {/* Navigation Arrows */}
               <button
                 onClick={() => setCurrentBrand((prev) => (prev - 1 + brands.length) % brands.length)}
-                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-20"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-8 h-8" />
               </button>
               <button
                 onClick={() => setCurrentBrand((prev) => (prev + 1) % brands.length)}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-20"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-8 h-8" />
               </button>
-              <div className="flex justify-center mt-4 space-x-2">
+            </div>
+
+            {/* Mobile Carousel */}
+            <div className="md:hidden relative mb-12 h-[400px]">
+              <div className="absolute inset-0 flex items-center">
+                <div className="relative w-full h-full">
+                  {brands.map((brand, index) => (
+                    <div 
+                      key={index} 
+                      className={`absolute w-full px-4 transition-all duration-500 ease-in-out ${index === currentBrand ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
+                      style={{
+                        transform: `translateX(${(index - currentBrand) * 100}%)`,
+                      }}
+                    >
+                      <Card className="h-[350px] flex flex-col cursor-pointer border-2 border-foreground">
+                        <CardContent className="flex-1 flex flex-col p-6 text-center">
+                          <div className="flex-1 flex items-center justify-center mb-4">
+                            <img
+                              src={brand.image || "/placeholder.svg"}
+                              alt={brand.name}
+                              className="w-full h-40 object-contain"
+                            />
+                          </div>
+                          <h3 className="font-serif font-bold text-xl mb-2">{brand.name}</h3>
+                          <p className="text-muted-foreground">{brand.description}</p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Mobile Navigation Arrows */}
+              <button
+                onClick={() => setCurrentBrand((prev) => (prev - 1 + brands.length) % brands.length)}
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-20"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                onClick={() => setCurrentBrand((prev) => (prev + 1) % brands.length)}
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors z-20"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+              
+              {/* Indicators */}
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center space-x-2">
                 {brands.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentBrand(index)}
-                    className={`w-2 h-2 rounded-full transition-colors ${
-                      index === currentBrand ? "bg-primary" : "bg-gray-300"
-                    }`}
+                    className={`w-3 h-3 rounded-full transition-colors ${index === currentBrand % brands.length ? 'bg-primary' : 'bg-gray-300'}`}
+                    aria-label={`Ir a la marca ${index + 1}`}
                   />
                 ))}
               </div>
             </div>
-            <div className="text-center">
+            
+            <div className="text-center mt-8">
               <Link href="/productos">
                 <Button className="bg-accent hover:bg-primary text-accent-foreground text-lg px-8 py-3">
                   Explorar Productos
